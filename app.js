@@ -1126,7 +1126,20 @@ function enableItemActions(){
   document.getElementById('googleLoadBtn')?.addEventListener('click', ()=>loadFromGoogleSheet(false));
   // 页面显示解锁码；这是前端显示控制，不是服务器端身份验证。
   const TAB_ACCESS_CODE = 'NYYG2026';
+  const TAB_ACCESS_SESSION_KEY = 'nyyg.tabsUnlocked';
   let tabsUnlocked = false;
+  // 标签页会话在刷新时保留，正常关闭标签页后结束。
+  try{
+    tabsUnlocked = sessionStorage.getItem(TAB_ACCESS_SESSION_KEY) === 'true';
+  }catch(_){}
+  function setTabsUnlocked(unlocked){
+    tabsUnlocked = unlocked;
+    try{
+      if(unlocked) sessionStorage.setItem(TAB_ACCESS_SESSION_KEY, 'true');
+      else sessionStorage.removeItem(TAB_ACCESS_SESSION_KEY);
+    }catch(_){}
+    document.body.classList.toggle('tabs-locked', !unlocked);
+  }
   let accessClickCount = 0;
   let lastAccessClick = 0;
   $('#brandAccessBtn').addEventListener('click', ()=>{
@@ -1156,17 +1169,15 @@ function enableItemActions(){
       input.select();
       return;
     }
-    tabsUnlocked = true;
+    setTabsUnlocked(true);
     input.value = '';
     input.removeAttribute('aria-invalid');
     $('#tabAccessMessage').textContent = '';
     $('#tabAccessDialog').close();
-    document.body.classList.remove('tabs-locked');
     $('[data-view-target="fall2026"]').focus();
   });
   $('#lockTabsBtn').addEventListener('click', ()=>{
-    tabsUnlocked = false;
-    document.body.classList.add('tabs-locked');
+    setTabsUnlocked(false);
     $('[data-view-target="notice"]').click();
     $('#brandAccessBtn').focus();
   });
@@ -1254,7 +1265,8 @@ function enableItemActions(){
     render();
   });
 
-  // —— 初始化：刷新页面后重新锁定。
+  // —— 初始化：恢复当前标签页的解锁状态。
+  document.body.classList.toggle('tabs-locked', !tabsUnlocked);
   $('[data-view-target="notice"]').click();
   startAutomaticGoogleSync();
 })();
