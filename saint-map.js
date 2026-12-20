@@ -523,10 +523,15 @@
       const item=document.createElement('span');item.textContent=value;list.append(item);
     });return list;
   }
+  function mapArea(area){
+    if(area.lat!=null)return area;
+    const county=counties.find(c=>c.id===area.county);
+    return county?{...area,lat:county.lat,lng:county.lng,countyOnly:true}:area;
+  }
   function popup(area){
     const root=document.createElement('div');root.className='saint-map-popup';
     const title=document.createElement('strong');title.textContent=area.name;
-    const count=document.createElement('p');count.textContent=countText(area)+' · 近似区域中心';
+    const count=document.createElement('p');count.textContent=countText(area)+(area.countyOnly?' · 仅知 County，标记为县域中心，非实际住址':' · 近似区域中心');
     root.append(title,count);
     const names=namesFor(area);
     if(names.length)root.append(nameList(area,names));
@@ -536,11 +541,8 @@
     selected=a;highlight();
     if(!map)return;
     if(a.cities){drillCounty(a);return;}
-    if(a.lat==null){
-      const county=counties.find(c=>c.id===a.county);
-      if(county)drillCounty(county);
-      return;
-    }
+    a=mapArea(a);
+    if(a.lat==null)return;
     if(drill){
       map.setView([a.lat,a.lng],Math.max(13,map.getZoom()),{animate:false});
       redraw();
@@ -548,7 +550,7 @@
     markerMap.get(a.id)?.marker.openPopup();
   }
   function drillCounty(c){
-    const cities=c.cities.filter(d=>d.lat!==null&&d.count>0);
+    const cities=c.cities.filter(d=>d.count>0).map(mapArea);
     map.closePopup();
     if(cities.length>1){
       map.fitBounds(window.L.latLngBounds(cities.map(d=>[d.lat,d.lng])),{padding:[48,48],maxZoom:13,animate:false});
@@ -577,7 +579,7 @@
     g.append(groupButton(a,'city'));
     if(names.length){
       const list=nameList(a,names);
-      if(a.lat!==null&&a.lat!==undefined)list.addEventListener('click',()=>choose(a));
+      if(mapArea(a).lat!=null)list.addEventListener('click',()=>choose(a));
       g.append(list);
     }
     return g;
@@ -609,7 +611,7 @@
     const zoom=map.getZoom(),level=zoom<detailZoom?'county':'city';
     if(level!==activeLevel){
       activeLevel=level;map.closePopup();layer.clearLayers();markerMap.clear();
-      const shown=level==='county'?counties.filter(c=>c.count>0):details.filter(d=>d.lat!==null&&d.count>0);
+      const shown=level==='county'?counties.filter(c=>c.count>0):details.filter(d=>d.count>0).map(mapArea);
       shown.forEach(a=>{
         const size=(level==='county'?27:22)+Math.min(26,Math.sqrt(a.count)*5);
         const color=colors[a.region]||'#64748b';
