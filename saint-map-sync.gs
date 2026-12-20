@@ -57,13 +57,17 @@ function region_(address,group) {
     ['c1d10',/\bwoodside\b/], ['c1d11',/\bforest hills?\b/], ['c1d12',/\blittle neck\b/], ['c1d13',/\bjackson heights\b/],
     ['c0d0',/morningside heights|上西区|哥大边上|哥大宿舍|upper west side/],
     ['c0d1',/\bmidtown\b|中城|曼岛 lyra|\bw\s*38th\s*st/],
-    ['c0d2',/lower manhattan|下城|华尔街|wall street/], ['c0d3',/upper east side|上东区/],
+    ['c0d2',/lower manhattan|下城|华尔街|wall street|greenwich village|格林威治村/], ['c0d3',/upper east side|上东区/],
     ['c0d4',/roosevelt island|罗岛|罗斯福岛/], ['c2d0',/coney island/],
     ['c3d0',/staten island|史坦顿岛/],
     [OUTSIDE,/\bphilly\b|philadelphia|\bupenn\b|\bbethlehem\b|\bblue bell\b|\bexton\b|renssel?er|albany|\blenox\b|great barrington|\byale\b|费城/],
     ['c2d1',/\bbrooklyn\b|布鲁克林/], ['c1d8',/\bqueens\b|皇后区/], ['c0d5',/manhattan|曼岛|曼哈顿/]
   ];
   for(const [id,re] of rules)if(re.test(a))return id;
+  // LaGuardia Place is in the Washington Square area. Require city context
+  // so an airport mention or a similarly named street elsewhere is not enough.
+  if(/\bla\s*guardia\s+(?:place|pl)\b/.test(a) &&
+     /\bnew york\b|\bmanhattan\b|曼哈顿|曼岛/.test(a))return 'c0d2';
   // These source-specific address shorthands are only used with corroborating group.
   if(/哥大/.test(g)&&/amsterdam ave/.test(a))return 'c0d0';
   if(/曼岛纽大/.test(g)&&/washington st/.test(a))return 'c0d2';
