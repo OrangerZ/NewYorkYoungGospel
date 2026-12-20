@@ -438,7 +438,7 @@
   let map, loading, roster, rosterLoading, layer, activeLevel, selected, tileFailed=false, markerMap=new Map();
   const local=location.protocol==='file:'||['localhost','127.0.0.1','[::1]'].includes(location.hostname);
   const SYNC_KEY='saint-map-sync-config-v1';
-  let syncing=false, lastSync=0;
+  let syncing=false, saving=false, lastSync=0, records=[], canEdit=false, editing=null, editConfig=null;
   function syncStatus(message){el('saintMapSyncStatus').textContent=message;}
   function config(){
     try{return JSON.parse(localStorage.getItem(SYNC_KEY)||'null');}catch(_){return null;}
@@ -465,7 +465,7 @@
     el('saintMapPrivacy').textContent='搜索姓名或点击区域定位。';
   }
   async function syncRoster(){
-    if(syncing)return;
+    if(syncing||saving)return;
     const cfg=config();
     if(!cfg||!validUrl(cfg.url)||! /^[a-f0-9]{64}$/i.test(cfg.token||'')){
       syncStatus('未连接 Google Sheet · 显示区域统计');return;
@@ -479,10 +479,63 @@
       if(!result.ok)throw new Error('Rejected');
       const latest=config();
       if(!latest||latest.url!==cfg.url||latest.token!==cfg.token)return;
-      applyRoster(result.roster);
+      applySyncResult(result);
       lastSync=Date.now();syncStatus('已同步 · '+new Date(lastSync).toLocaleString('zh-CN',{hour12:false}));
     }catch(_){if(config())syncStatus('同步失败 · 保留'+(lastSync?'上次成功数据':'本地快照')+'，请检查部署地址及密钥');}
     finally{clearTimeout(timer);syncing=false;}
+  }
+  function applySyncResult(result){
+    records=Array.isArray(result.records)?result.records:[];
+    canEdit=result.canEdit===true&&Array.isArray(result.records);
+    el('saintMapAdd').disabled=!canEdit;
+    applyRoster(result.roster);
+    el('saintMapPrivacy').textContent=canEdit?'点击姓名修改地址；也可搜索姓名或区域。':'当前接口仅支持查看；更新地图同步脚本后可新增和修改地址。';
+  }
+  function openEditor(record=null){
+    if(!canEdit||saving)return;
+    editing=record?{...record}:null;editConfig=config();
+    el('saintMapEditTitle').textContent=record?'修改地址':'新增圣徒';
+    el('saintMapEditName').value=record?.name||'';
+    el('saintMapEditName').readOnly=Boolean(record);
+    el('saintMapEditAddress').value=record?.address||'';
+    el('saintMapEditError').textContent='';
+    el('saintMapEditDialog').showModal();
+    el(record?'saintMapEditAddress':'saintMapEditName').focus();
+  }
+  async function saveRecord(event){
+    event.preventDefault();
+    if(saving)return;
+    const error=el('saintMapEditError'),cfg=config();
+    if(!canEdit||!cfg||cfg.url!==editConfig?.url||cfg.token!==editConfig?.token){error.textContent='连接已变化，请重新同步后再编辑。';return;}
+    if(syncing){error.textContent='名单正在同步，请稍后再保存。';return;}
+    const name=el('saintMapEditName').value.trim(),address=el('saintMapEditAddress').value.trim();
+    if(!name||!address){error.textContent='请填写姓名和地址。';return;}
+    saving=true;error.textContent='正在保存…';
+    el('saintMapEditSave').disabled=true;el('saintMapEditCancel').disabled=true;
+    const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),25000);
+    try{
+      const body=editing?{action:'saintMapUpdate',row:editing.row,version:editing.version,address}:{action:'saintMapAdd',name,address};
+      const res=await fetch(cfg.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({...body,token:cfg.token}),credentials:'omit',cache:'no-store',signal:ctrl.signal});
+      if(!res.ok)throw new Error('Network');
+      const result=await res.json();
+      if(!result.ok){
+        const messages={Conflict:'该记录已变化，请取消后立即同步，再重新打开修改。',Busy:'其他人正在保存，请稍后重试。','Access denied':'访问密钥无效，请重新连接。','Unknown action':'请先更新 Apps Script 部署，再保存。','Invalid input':'请检查姓名和地址的长度及内容。'};
+        throw new Error(messages[result.error]||'保存未确认，请取消后同步查看结果，再决定是否重试。');
+      }
+      const latest=config();
+      if(!latest||latest.url!==cfg.url||latest.token!==cfg.token)throw new Error('连接已变化，请重新同步确认保存结果。');
+      applySyncResult(result);lastSync=Date.now();
+      const saved=records.find(r=>editing?r.row===editing.row:r.name===name&&r.address===address);
+      const unknown=saved?.region==='地址待确认';
+      syncStatus((result.duplicate?'相同姓名和地址的记录已存在，未重复新增':unknown?'已保存 · 地址尚未识别地区，可补充城市或社区':'已保存并同步')+' · '+new Date(lastSync).toLocaleTimeString('zh-CN',{hour12:false}));
+      el('saintMapEditDialog').close();
+      editing=null;
+    }catch(err){
+      error.textContent=err.name==='AbortError'||err.message==='Network'||err instanceof TypeError?'保存结果未确认，请取消后点击“立即同步”核实，避免重复提交。':err.message;
+    }finally{
+      clearTimeout(timer);saving=false;
+      el('saintMapEditSave').disabled=false;el('saintMapEditCancel').disabled=false;
+    }
   }
   function status(message){el('saintMapStatus').textContent=message;}
   const namesFor=a=>a.cities?a.cities.flatMap(d=>namesFor(d)):(roster?.[a.id]||[]);
@@ -519,8 +572,17 @@
   }
   function nameList(area,names=namesFor(area)){
     const list=document.createElement('div');list.className='saint-map-person-list';
+    const used=new Map();
     names.forEach(value=>{
-      const item=document.createElement('span');item.textContent=value;list.append(item);
+      const index=used.get(value)||0;used.set(value,index+1);
+      const record=canEdit?records.filter(r=>r.region===area.id&&r.name===value)[index]:null;
+      const item=document.createElement(record?'button':'span');item.textContent=value;
+      if(record){
+        item.type='button';item.className='saint-map-edit-person';
+        item.title='修改地址';item.setAttribute('aria-label',value+'：修改地址');
+        item.addEventListener('click',event=>{event.stopPropagation();openEditor(record);});
+      }
+      list.append(item);
     });return list;
   }
   function mapArea(area){
@@ -668,6 +730,10 @@
     }catch(_){status('在线地图暂时无法加载；仍可查看右侧名单。');}
   }
   renderList();
+  el('saintMapAdd').addEventListener('click',()=>openEditor());
+  el('saintMapEditForm').addEventListener('submit',saveRecord);
+  el('saintMapEditCancel').addEventListener('click',()=>el('saintMapEditDialog').close());
+  el('saintMapEditDialog').addEventListener('cancel',event=>{if(saving)event.preventDefault();});
   el('saintMapReset').addEventListener('click',reset);
   el('saintMapSearch').addEventListener('input',renderList);
   el('saintMapShowNames').addEventListener('change',refreshLabels);
@@ -688,7 +754,7 @@
   });
   el('saintMapSyncCancel').addEventListener('click',()=>el('saintMapSyncDialog').close());
   el('saintMapSyncDisconnect').addEventListener('click',()=>{
-    localStorage.removeItem(SYNC_KEY);el('saintMapSyncDialog').close();syncStatus('已断开自动同步 · 刷新网页回到本地快照');
+    localStorage.removeItem(SYNC_KEY);records=[];canEdit=false;el('saintMapAdd').disabled=true;renderList();el('saintMapSyncDialog').close();syncStatus('已断开自动同步 · 刷新网页回到本地快照');
   });
   setInterval(()=>{if(document.visibilityState==='visible'&&document.querySelector('.workspace-layout').dataset.view==='saintMap')syncRoster();},60000);
   window.SaintMap={show};

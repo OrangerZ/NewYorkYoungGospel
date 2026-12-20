@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>大纽约青年人服事</title>
 <link rel="icon" type="image/png" href="favicon.png">
-<link rel="stylesheet" href="styles.css?v=20261219-2">
+<link rel="stylesheet" href="styles.css?v=20261219-3">
 </head>
 <body class="tabs-locked">
 <div class="app-shell">
@@ -157,15 +157,31 @@
         <span id="saintMapSyncStatus" aria-live="polite">未连接 Google Sheet · 显示区域统计</span>
         <button type="button" id="saintMapSyncNow">立即同步</button>
         <button type="button" id="saintMapSyncSetup">连接 Google Sheet</button>
+        <button type="button" id="saintMapAdd" disabled>新增圣徒</button>
       </div>
       <dialog id="saintMapSyncDialog">
         <form id="saintMapSyncForm">
           <h3>连接圣徒名单 Google Sheet</h3>
-          <p>使用独立的只读 Apps Script 接口。密钥只保存在此浏览器，请勿分享。</p>
+          <p>连接后可查看名单、修改地址和新增圣徒。访问密钥只保存在此浏览器，请勿分享。</p>
           <label for="saintMapSyncUrl">Web App URL</label><input id="saintMapSyncUrl" type="url" required placeholder="https://script.google.com/macros/s/…/exec">
           <label for="saintMapSyncToken">访问密钥</label><input id="saintMapSyncToken" type="password" required autocomplete="off">
           <p id="saintMapSyncError" aria-live="polite"></p>
           <div class="saint-map-sync-actions"><button type="button" id="saintMapSyncDisconnect">断开</button><button type="button" id="saintMapSyncCancel">取消</button><button type="submit">连接并同步</button></div>
+        </form>
+      </dialog>
+      <dialog id="saintMapEditDialog" aria-labelledby="saintMapEditTitle">
+        <form id="saintMapEditForm">
+          <h3 id="saintMapEditTitle">修改地址</h3>
+          <label for="saintMapEditName">姓名</label>
+          <input id="saintMapEditName" maxlength="100" required autocomplete="off">
+          <label for="saintMapEditAddress">地址</label>
+          <textarea id="saintMapEditAddress" maxlength="1000" rows="3" required placeholder="请包含城市或社区，例如 Flushing, Queens"></textarea>
+          <p>保存到名单后自动刷新地图。请填写城市或社区，便于识别地区。</p>
+          <p id="saintMapEditError" role="status" aria-live="polite"></p>
+          <div class="saint-map-sync-actions">
+            <button type="button" id="saintMapEditCancel">取消</button>
+            <button type="submit" id="saintMapEditSave">保存</button>
+          </div>
         </form>
       </dialog>
       <div class="saint-map-layout">
@@ -180,7 +196,7 @@
           <div id="saintMapAreas"></div>
         </aside>
       </div>
-      <p class="saint-map-footnote">数据：2026年圣徒名单（连接后进入页面自动更新，每分钟刷新；未连接时显示 2026-12-18 快照）。按有姓名的记录行统计，非去重人数。缩小按 county，放大按城市或纽约市社区显示近似区域中心；仅知 county 的记录显示在县域中心，并标注社区待确认，不代表实际住址。点击圆点查看完整名单，高倍仅显示不重叠的简短标签。连接 Google Sheet 后加载实名，不展示门牌。</p>
+      <p class="saint-map-footnote">数据：2026年圣徒名单（连接后进入页面自动更新，每分钟刷新；未连接时显示 2026-12-18 快照）。按有姓名的记录行统计，非去重人数。缩小按 county，放大按城市或纽约市社区显示近似区域中心；仅知 county 的记录显示在县域中心，并标注社区待确认，不代表实际住址。点击圆点查看完整名单，高倍仅显示不重叠的简短标签。连接 Google Sheet 后加载实名；地图不展示门牌，修改地址时可查看原地址。</p>
     </section>
     <section class="notice-panel" aria-label="公告">
       <section class="notice-section" data-notice-section="public">
@@ -225,7 +241,7 @@
     </div>
   </form>
 </dialog>
-<script src="saint-map.js?v=20261219-4"></script>
+<script src="saint-map.js?v=20261219-5"></script>
 <script src="app.js?v=20261219-2"></script>
 </body>
 </html>

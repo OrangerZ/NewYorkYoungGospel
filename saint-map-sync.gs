@@ -1,4 +1,4 @@
-// Separate, read-only Google Apps Script web app. Do not paste into the existing invite sync project.
+// Separate Google Apps Script web app for roster reading and editing. Do not paste into the existing invite sync project.
 const ROSTER_ID = '1q7g0CxNXlSVsBWmM388ZCsxIS5f13RMcdiDlq2XaJW8';
 const ROSTER_TAB = '2026年圣徒名单';
 const TOKEN_KEY = 'SAINT_MAP_SYNC_TOKEN';
@@ -24,18 +24,54 @@ function sameToken_(a,b) {
   let result=0;for(let i=0;i<a.length;i++)result|=a.charCodeAt(i)^b.charCodeAt(i);
   return result===0;
 }
+function readRows_(sheet) {
+  return sheet.getRange(1,1,Math.max(1,sheet.getLastRow()),5).getDisplayValues();
+}
+function snapshot_(sheet) {
+  const rows=readRows_(sheet);
+  return {ok:true,roster:groupRoster_(rows),records:records_(rows),canEdit:true,fetchedAt:new Date().toISOString()};
+}
+function inputText_(value,max,required) {
+  if(typeof value!=='string'||value.length>max||/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(value))throw new Error('Invalid input');
+  const text=value.trim();
+  if(required&&!text)throw new Error('Invalid input');
+  return text;
+}
+function sheetText_(value) {
+  return /^[=+@-]/.test(value)?"'"+value:value;
+}
 function doPost(e) {
+  let lock;
   try {
     const body=JSON.parse(e && e.postData && e.postData.contents || '{}');
     const secret=PropertiesService.getScriptProperties().getProperty(TOKEN_KEY);
-    if(body.action!=='saintMap'||!sameToken_(body.token,secret))return response_({ok:false,error:'Access denied'});
+    if(!sameToken_(body.token,secret))return response_({ok:false,error:'Access denied'});
+    if(!['saintMap','saintMapUpdate','saintMapAdd'].includes(body.action))return response_({ok:false,error:'Unknown action'});
+    lock=LockService.getScriptLock();
+    if(!lock.tryLock(10000))return response_({ok:false,error:'Busy'});
     const sheet=SpreadsheetApp.openById(ROSTER_ID).getSheetByName(ROSTER_TAB);
-    if(!sheet) return response_({ok:false,error:'Roster tab missing'});
-    const rows=sheet.getRange(1,1,Math.max(1,sheet.getLastRow()),5).getDisplayValues();
-    return response_({ok:true,roster:groupRoster_(rows),fetchedAt:new Date().toISOString()});
-  } catch(err) {
-    // Never include source addresses, names or credentials in logs or errors.
-    return response_({ok:false,error:'Unable to read roster'});
+    if(!sheet)return response_({ok:false,error:'Roster tab missing'});
+    if(body.action==='saintMap')return response_(snapshot_(sheet));
+    const address=inputText_(body.address,1000,true);
+    const records=records_(readRows_(sheet));
+    if(body.action==='saintMapUpdate') {
+      const record=records.find(r=>r.row===body.row);
+      if(!record||record.version!==body.version)return response_({ok:false,error:'Conflict'});
+      // Only column E changes; names, notes and other columns remain intact.
+      sheet.getRange(record.row,5).setValue(sheetText_(address));
+    }else{
+      const name=inputText_(body.name,100,true);
+      // A retry after a lost response must not append the same person/address twice.
+      if(records.some(r=>r.name===name&&r.address===address))return response_({...snapshot_(sheet),duplicate:true});
+      // Mark these rows so they do not inherit the preceding section's location.
+      sheet.appendRow(['网站新增',sheetText_(name),'','',sheetText_(address)]);
+    }
+    SpreadsheetApp.flush();
+    return response_(snapshot_(sheet));
+  }catch(err){
+    return response_({ok:false,error:err.message==='Invalid input'?'Invalid input':'Unable to process roster'});
+  }finally{
+    if(lock&&lock.hasLock())lock.releaseLock();
   }
 }
 function normalize_(v) { return String(v||'').trim().toLowerCase().normalize('NFKC'); }
@@ -81,8 +117,8 @@ function region_(address,group) {
   // An unspecified or unknown locality is never guessed based on a name or prior row.
   return UNKNOWN;
 }
-function groupRoster_(rows) {
-  let groups={}, group='', header=-1;
+function records_(rows) {
+  let records=[], group='', header=-1;
   for(let i=0;i<rows.length;i++) {
     if(String(rows[i][1]||'').trim()==='名字' && /住址/.test(rows[i][4]||'')){header=i;break;}
   }
@@ -93,8 +129,13 @@ function groupRoster_(rows) {
       if(number && !/^\d+$/.test(number))group=number;
       continue;
     }
-    const id=region_(address,group);
-    (groups[id]||(groups[id]=[])).push(name);
+    const recordGroup=number==='网站新增'?'':group;
+    records.push({row:i+1,name,address,region:region_(address,recordGroup),version:JSON.stringify([name,address,recordGroup])});
   }
+  return records;
+}
+function groupRoster_(rows) {
+  const groups={};
+  records_(rows).forEach(r=>(groups[r.region]||(groups[r.region]=[])).push(r.name));
   return groups;
 }

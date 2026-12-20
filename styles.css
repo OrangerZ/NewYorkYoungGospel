@@ -544,3 +544,16 @@ body.saint-map-view .control-panel{display:none}
 
 /* The map is fail-closed independently of the tab layout. */
 #saintMapPanel[hidden], body.tabs-locked #saintMapPanel, .workspace-layout:not([data-view="saintMap"]) #saintMapPanel{display:none!important}
+
+/* Roster editing */
+#saintMapEditDialog{border:1px solid #d4d8dd;border-radius:12px;padding:22px;width:min(440px,calc(100% - 32px));box-sizing:border-box;color:#17233b}
+#saintMapEditDialog::backdrop{background:rgba(23,35,59,.35)}
+#saintMapEditForm{display:grid;gap:10px}
+#saintMapEditForm h3,#saintMapEditForm p{margin:0}
+#saintMapEditForm label,#saintMapEditForm p{font-size:13px;color:#596779}
+#saintMapEditForm input,#saintMapEditForm textarea{font:inherit;box-sizing:border-box;width:100%;padding:10px;border:1px solid #d1d5db;border-radius:6px}
+#saintMapEditForm textarea{resize:vertical}
+#saintMapEditError{color:#a33232!important}
+.saint-map-person-list .saint-map-edit-person{font:inherit;color:inherit;background:#edf2f6;border:1px solid transparent;border-radius:5px;padding:3px 7px;cursor:pointer}
+.saint-map-person-list .saint-map-edit-person:hover{border-color:#426f98;background:#e0ebf5}
+.saint-map-edit-person:focus-visible{outline:2px solid #426f98;outline-offset:2px}
