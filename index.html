@@ -154,7 +154,7 @@
         <div><span>大纽约以外</span><strong id="saintMapOutside">—</strong></div>
       </div>
       <div class="saint-map-syncbar">
-        <span id="saintMapSyncStatus" aria-live="polite">未连接 Google Sheet · 显示本地快照</span>
+        <span id="saintMapSyncStatus" aria-live="polite">未连接 Google Sheet · 显示区域统计</span>
         <button type="button" id="saintMapSyncNow">立即同步</button>
         <button type="button" id="saintMapSyncSetup">连接 Google Sheet</button>
       </div>
@@ -176,11 +176,11 @@
         <aside class="saint-map-directory">
           <h3>County / 城市与圣徒名单</h3><p id="saintMapCityCount" class="saint-map-privacy"></p>
           <input type="search" id="saintMapSearch" placeholder="搜索姓名或区域…" aria-label="搜索姓名或区域">
-          <p id="saintMapPrivacy" class="saint-map-privacy" aria-live="polite">正在读取本地实名名单…</p>
+          <p id="saintMapPrivacy" class="saint-map-privacy" aria-live="polite">连接 Google Sheet 后显示姓名并自动更新。</p>
           <div id="saintMapAreas"></div>
         </aside>
       </div>
-      <p class="saint-map-footnote">数据：2026年圣徒名单（连接后进入页面自动更新，每分钟刷新；未连接时显示 2026-12-18 快照）。按有姓名的记录行统计，非去重人数。缩小按 county，放大按城市或纽约市社区显示近似区域中心；仅知 county 的记录只计入该县总览和列表，不猜测城市。点击圆点查看完整名单，高倍仅显示不重叠的简短标签。实名仅在本地加载，不展示门牌。</p>
+      <p class="saint-map-footnote">数据：2026年圣徒名单（连接后进入页面自动更新，每分钟刷新；未连接时显示 2026-12-18 快照）。按有姓名的记录行统计，非去重人数。缩小按 county，放大按城市或纽约市社区显示近似区域中心；仅知 county 的记录只计入该县总览和列表，不猜测城市。点击圆点查看完整名单，高倍仅显示不重叠的简短标签。连接 Google Sheet 后加载实名，不展示门牌。</p>
     </section>
     <section class="notice-panel" aria-label="公告">
       <section class="notice-section" data-notice-section="public">
@@ -225,7 +225,7 @@
     </div>
   </form>
 </dialog>
-<script src="saint-map.js?v=20261219-2"></script>
+<script src="saint-map.js?v=20261219-3"></script>
 <script src="app.js?v=20261219-2"></script>
 </body>
 </html>

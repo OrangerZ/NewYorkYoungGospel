@@ -441,7 +441,6 @@
   let syncing=false, lastSync=0;
   function syncStatus(message){el('saintMapSyncStatus').textContent=message;}
   function config(){
-    if(!local)return null;
     try{return JSON.parse(localStorage.getItem(SYNC_KEY)||'null');}catch(_){return null;}
   }
   function validUrl(value){return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(value||'');}
@@ -466,10 +465,10 @@
     el('saintMapPrivacy').textContent='搜索姓名或点击区域定位。';
   }
   async function syncRoster(){
-    if(!local||syncing)return;
+    if(syncing)return;
     const cfg=config();
     if(!cfg||!validUrl(cfg.url)||! /^[a-f0-9]{64}$/i.test(cfg.token||'')){
-      syncStatus('未连接 Google Sheet · 显示本地快照');return;
+      syncStatus('未连接 Google Sheet · 显示区域统计');return;
     }
     syncing=true;syncStatus('正在同步 Google Sheet…');
     const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),25000);
@@ -490,7 +489,7 @@
   const countText=a=>a.count+' 条名单记录';
   function loadRoster(){
     if(rosterLoading)return rosterLoading;
-    if(!local){el('saintMapPrivacy').textContent='实名名单仅在本地显示。';return Promise.resolve();}
+    if(!local){el('saintMapPrivacy').textContent='连接 Google Sheet 后显示姓名并自动更新。';return Promise.resolve();}
     rosterLoading=new Promise(resolve=>{
       const script=document.createElement('script');script.src='saint-map-private.js';
       script.onload=()=>{
@@ -681,7 +680,6 @@
     e.preventDefault();
     const url=el('saintMapSyncUrl').value.trim(),token=el('saintMapSyncToken').value.trim();
     if(!validUrl(url)||! /^[a-f0-9]{64}$/i.test(token)){el('saintMapSyncError').textContent='请输入有效的 Apps Script Web App /exec 地址及64位密钥。';return;}
-    if(!local)return;
     localStorage.setItem(SYNC_KEY,JSON.stringify({url,token}));
     el('saintMapSyncDialog').close();
     loadRoster().then(syncRoster);
@@ -690,10 +688,6 @@
   el('saintMapSyncDisconnect').addEventListener('click',()=>{
     localStorage.removeItem(SYNC_KEY);el('saintMapSyncDialog').close();syncStatus('已断开自动同步 · 刷新网页回到本地快照');
   });
-  if(local){
-    setInterval(()=>{if(document.visibilityState==='visible'&&document.querySelector('.workspace-layout').dataset.view==='saintMap')syncRoster();},60000);
-  }else{
-    el('saintMapSyncSetup').hidden=true;el('saintMapSyncNow').hidden=true;syncStatus('自动同步仅支持本地实名预览。');
-  }
+  setInterval(()=>{if(document.visibilityState==='visible'&&document.querySelector('.workspace-layout').dataset.view==='saintMap')syncRoster();},60000);
   window.SaintMap={show};
 })();
