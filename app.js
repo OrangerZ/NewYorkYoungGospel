@@ -1188,9 +1188,10 @@ function enableItemActions(){
       activeListKey = view === 'fall2026' || view === 'nyuBrooklyn' || view === 'flushing' ? view : 'main';
       updateStatusHeadings();
       $('.workspace-layout').dataset.view = view;
-      $('.add-group').hidden = view === 'servants';
-      $('#toggleBulkBtn').hidden = view === 'servants';
-      if(view === 'servants') $('#bulkBox').style.display = 'none';
+      document.body.classList.toggle('saint-map-view', view === 'saintMap');
+      $('.add-group').hidden = view === 'servants' || view === 'saintMap';
+      $('#toggleBulkBtn').hidden = view === 'servants' || view === 'saintMap';
+      if(view === 'servants' || view === 'saintMap') $('#bulkBox').style.display = 'none';
       const titles = {
         board: ['Long Island City', '拖动姓名更新进度，点击详情查看个人备注。'],
         categories: ['分组整理', '在弟兄姊妹、预备受浸与福音朋友之间拖动姓名。'],
@@ -1198,6 +1199,7 @@ function enableItemActions(){
         nyuBrooklyn: ['NYU- Brooklyn', '独立的 NYU Brooklyn 福音名单，初始为空。'],
         flushing: ['Flushing', '独立的 Flushing 福音名单，初始为空。'],
         servants: ['服事者', '添加服事者，在人员编辑中选择后，名单会自动显示在对应栏里。'],
+        saintMap: ['大纽约圣徒分布', '根据2026年圣徒名单按社区查看地理分布。'],
         notice: ['祷告负担', '发布聚会安排、代祷和服事提醒。']
       };
       $('#workspaceTitle').textContent = titles[view][0];
@@ -1209,6 +1211,7 @@ function enableItemActions(){
         btn.setAttribute('aria-selected', active ? 'true' : 'false');
       });
       render();
+      if(view === 'saintMap') window.SaintMap?.show();
     });
   });
   $('#editPersonNoteBtn').addEventListener('click', ()=>{

@@ -468,3 +468,76 @@
 
   /* Keep repeated taps on the unlock button from becoming double-tap zoom. */
   #brandAccessBtn{ min-width:44px; min-height:44px; flex-shrink:0; touch-action:manipulation; -webkit-user-select:none; user-select:none; cursor:pointer; }
+
+/* 大纽约圣徒分布 */
+.saint-map-panel{display:none;box-sizing:border-box;border:1px solid #d9d5cc;border-radius:14px;background:#fffdf8;padding:18px;box-shadow:0 7px 24px rgba(30,39,54,.055)}
+.workspace-layout[data-view="saintMap"] .board-area{display:none}
+.workspace-layout[data-view="saintMap"] .saint-map-panel{display:block}
+body.saint-map-view .control-panel{display:none}
+.saint-map-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.saint-map-stats>div{padding:13px 15px;border:1px solid #e3ded4;background:#fff;border-radius:10px}
+.saint-map-stats span{font-size:12px;color:#687184;display:block}
+.saint-map-stats strong{display:block;font-size:26px;margin-top:4px;color:#17233b;font-variant-numeric:tabular-nums}
+.saint-map-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(185px,240px);gap:12px;align-items:start}
+.saint-map-main{min-width:0;border:1px solid #d4d8dd;border-radius:10px;overflow:hidden;background:#e8edf0}
+.saint-map-toolbar{padding:9px 12px;background:white;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.saint-map-toolbar span{font-size:12px;color:#687184}
+.saint-map-toolbar button{font-size:12px;flex-shrink:0}
+#saintMapCanvas{height:clamp(390px,65vh,680px);width:100%;background:#e2e9ec;z-index:0}
+.saint-map-directory{box-sizing:border-box;background:#fff;border:1px solid #d9d5cc;border-radius:10px;padding:12px;position:static;width:auto;height:auto;overflow:visible}
+.saint-map-directory h3{font-size:14px;margin:0 0 9px;color:#17233b}
+#saintMapAreas{display:grid;gap:4px;max-height:clamp(390px,65vh,680px);overflow:auto}
+#saintMapAreas button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:#fff;color:#17233b;border:1px solid transparent;border-radius:7px;padding:9px 7px;font-size:12px;min-height:36px}
+#saintMapAreas button:hover,#saintMapAreas button[aria-pressed="true"]{border-color:#cbd7e3;background:#eef3f8}
+.saint-map-dot{width:9px;height:9px;flex:0 0 9px;border-radius:50%}
+.saint-map-location{flex:1;min-width:0}
+#saintMapAreas strong{font-variant-numeric:tabular-nums}
+.saint-map-icon span{display:grid;place-items:center;box-sizing:border-box;border:2px solid white;border-radius:50%;color:#fff;font-size:13px;font-weight:700;box-shadow:0 2px 6px #24374c55}
+.saint-map-footnote{font-size:11px;color:#687184;line-height:1.7;margin:12px 0 0}
+@media(max-width:860px){.saint-map-layout{grid-template-columns:1fr}#saintMapAreas{max-height:260px}.saint-map-panel{padding:12px}}
+@media(max-width:540px){.saint-map-stats{grid-template-columns:repeat(2,minmax(0,1fr))}#saintMapCanvas{height:420px}}
+
+/* 实名分布（仅本地名单） */
+.saint-map-label-toggle{display:flex;align-items:center;gap:5px;flex-shrink:0;font-size:12px;color:#45546a}
+.saint-map-label-toggle input{accent-color:#315f8e}
+#saintMapSearch{width:100%;border:1px solid #d4d8dd;border-radius:8px;padding:9px;font:inherit;font-size:12px;background:white;color:#17233b}
+.saint-map-privacy{font-size:11px;line-height:1.5;color:#687184;margin:7px 0}
+.saint-map-area-group{border-bottom:1px solid #eeebe4;padding:2px 0 7px}
+.saint-map-person-list{display:flex;flex-wrap:wrap;gap:5px;margin:3px 5px 2px 22px;font-size:12px;line-height:1.5;color:#273b54}
+.saint-map-person-list span{background:#edf2f6;padding:3px 7px;border-radius:5px;overflow-wrap:anywhere;white-space:normal}
+.saint-map-area-group .saint-map-person-list{cursor:pointer}
+.saint-map-popup .saint-map-person-list,.saint-map-marker-label .saint-map-person-list{margin:5px 0 0}
+.saint-map-popup p{margin:5px 0 7px!important;color:#687184;font-size:11px}
+.saint-map-marker-label{max-width:190px;white-space:normal;color:#17233b;font-size:11px}
+.saint-map-marker-label .saint-map-person-list{gap:3px;font-size:11px}
+.saint-map-marker-label .saint-map-person-list span{padding:1px 4px}
+.saint-map-leaflet-label{border:1px solid #d4d8dd;box-shadow:0 2px 8px #17233b25;border-radius:6px}
+@media(max-width:540px){.saint-map-toolbar{flex-wrap:wrap}.saint-map-toolbar>span{flex:1 1 100%}}
+
+/* 两级地理层级与不遮挡地图的单行标签 */
+.saint-map-level{display:inline-flex;flex-shrink:0;align-items:center;border-radius:5px;background:#e7eff8;color:#284b71!important;font-size:12px;font-weight:700;padding:5px 8px;white-space:nowrap}
+.saint-map-toolbar #saintMapStatus{flex:1;min-width:100px}
+.saint-map-county-group{border:1px solid #e1e6eb;border-radius:9px;margin:4px 0 9px;overflow:hidden;background:#fff}
+#saintMapAreas .saint-map-county-button{border:0;border-radius:0;background:#eef2f6;font-weight:700;font-size:12px;padding:10px 7px}
+#saintMapAreas .saint-map-city-button{font-weight:500;padding:7px 7px 7px 13px}
+.saint-map-county-group .saint-map-area-group{padding:2px 0 6px;border-bottom:1px solid #eeebe4}
+.saint-map-county-group .saint-map-area-group:last-child{border-bottom:0}
+#saintMapAreas .saint-map-location{overflow-wrap:normal;word-break:normal;white-space:normal}
+.saint-map-person-list span{word-break:normal;overflow-wrap:normal;white-space:normal;max-width:100%;line-height:1.5}
+#saintMapCanvas .leaflet-tooltip.saint-map-leaflet-label{width:max-content!important;max-width:245px!important;white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important;padding:4px 7px;pointer-events:none!important;font-size:11px;line-height:16px}
+#saintMapCanvas .saint-map-compact-label{display:inline-block!important;max-width:230px;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;vertical-align:top;word-break:normal!important;overflow-wrap:normal!important}
+#saintMapCanvas .leaflet-popup-content .saint-map-popup{width:100%;max-width:300px;overflow-wrap:normal;word-break:normal}
+#saintMapCanvas .saint-map-popup strong{display:block;font-size:14px;white-space:normal;overflow-wrap:normal}
+#saintMapCanvas .saint-map-popup .saint-map-person-list{display:flex;flex-wrap:wrap;gap:5px;min-width:160px;margin:6px 0}
+#saintMapCanvas .saint-map-popup .saint-map-person-list span{display:inline-block;white-space:normal;word-break:normal;overflow-wrap:normal}
+@media(max-width:540px){.saint-map-toolbar>.saint-map-level{flex:0 0 auto!important}.saint-map-toolbar>#saintMapStatus{flex:1 1 130px!important}}
+
+.saint-map-syncbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 12px;margin:0 0 12px;border:1px solid #dce3e8;border-radius:8px;background:#f4f8fa}
+.saint-map-syncbar span{flex:1;font-size:12px;color:#4a6179;min-width:160px}
+.saint-map-syncbar button{padding:6px 9px;font-size:12px;border:1px solid #cbd5e0;background:white;color:#284b71;border-radius:6px;cursor:pointer}
+#saintMapSyncDialog{border:1px solid #d4d8dd;border-radius:12px;padding:22px;width:min(440px,calc(100% - 32px));color:#17233b}
+#saintMapSyncDialog form{display:grid;gap:9px}#saintMapSyncDialog h3,#saintMapSyncDialog p{margin:0}
+#saintMapSyncDialog p,#saintMapSyncDialog label{font-size:12px;color:#596779}
+#saintMapSyncDialog input{box-sizing:border-box;padding:9px;border:1px solid #d1d5db;border-radius:6px;width:100%}
+#saintMapSyncError{color:#a33232!important}
+.saint-map-sync-actions{display:flex;justify-content:flex-end;gap:8px}

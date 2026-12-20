@@ -76,6 +76,7 @@
     <button type="button" class="view-tab" data-view-target="flushing">Flushing</button>
     <button type="button" class="view-tab" data-view-target="categories">Group</button>
     <button type="button" class="view-tab" data-view-target="servants">服事者</button>
+    <button type="button" class="view-tab" data-view-target="saintMap">圣徒分布</button>
     <button type="button" class="view-tab active" data-view-target="notice">祷告负担</button>
   </nav>
 
@@ -145,6 +146,42 @@
       </form>
       <div id="servantColumns" class="servant-columns"></div>
     </section>
+    <section class="saint-map-panel" aria-label="大纽约圣徒分布">
+      <div class="saint-map-stats">
+        <div><span>名单记录</span><strong id="saintMapTotal">—</strong></div>
+        <div><span>County 已确认</span><strong id="saintMapMapped">—</strong></div>
+        <div><span>地址待确认</span><strong id="saintMapUnknown">—</strong></div>
+        <div><span>大纽约以外</span><strong id="saintMapOutside">—</strong></div>
+      </div>
+      <div class="saint-map-syncbar">
+        <span id="saintMapSyncStatus" aria-live="polite">未连接 Google Sheet · 显示本地快照</span>
+        <button type="button" id="saintMapSyncNow">立即同步</button>
+        <button type="button" id="saintMapSyncSetup">连接 Google Sheet</button>
+      </div>
+      <dialog id="saintMapSyncDialog">
+        <form id="saintMapSyncForm">
+          <h3>连接圣徒名单 Google Sheet</h3>
+          <p>使用独立的只读 Apps Script 接口。密钥只保存在此浏览器，请勿分享。</p>
+          <label for="saintMapSyncUrl">Web App URL</label><input id="saintMapSyncUrl" type="url" required placeholder="https://script.google.com/macros/s/…/exec">
+          <label for="saintMapSyncToken">访问密钥</label><input id="saintMapSyncToken" type="password" required autocomplete="off">
+          <p id="saintMapSyncError" aria-live="polite"></p>
+          <div class="saint-map-sync-actions"><button type="button" id="saintMapSyncDisconnect">断开</button><button type="button" id="saintMapSyncCancel">取消</button><button type="submit">连接并同步</button></div>
+        </form>
+      </dialog>
+      <div class="saint-map-layout">
+        <div class="saint-map-main">
+          <div class="saint-map-toolbar"><span id="saintMapLevel" class="saint-map-level">County 总览</span><span id="saintMapStatus" aria-live="polite">按区域查看分布</span><label class="saint-map-label-toggle"><input id="saintMapShowNames" type="checkbox" checked> 高倍姓名标签</label><button id="saintMapReset" type="button">查看全图</button></div>
+          <div id="saintMapCanvas" role="region" aria-label="大纽约互动地图"></div>
+        </div>
+        <aside class="saint-map-directory">
+          <h3>County / 城市与圣徒名单</h3><p id="saintMapCityCount" class="saint-map-privacy"></p>
+          <input type="search" id="saintMapSearch" placeholder="搜索姓名或区域…" aria-label="搜索姓名或区域">
+          <p id="saintMapPrivacy" class="saint-map-privacy" aria-live="polite">正在读取本地实名名单…</p>
+          <div id="saintMapAreas"></div>
+        </aside>
+      </div>
+      <p class="saint-map-footnote">数据：2026年圣徒名单（连接后进入页面自动更新，每分钟刷新；未连接时显示 2026-12-18 快照）。按有姓名的记录行统计，非去重人数。缩小按 county，放大按城市或纽约市社区显示近似区域中心；仅知 county 的记录只计入该县总览和列表，不猜测城市。点击圆点查看完整名单，高倍仅显示不重叠的简短标签。实名仅在本地加载，不展示门牌。</p>
+    </section>
     <section class="notice-panel" aria-label="公告">
       <section class="notice-section" data-notice-section="public">
         <h3>共同负担</h3>
@@ -188,6 +225,7 @@
     </div>
   </form>
 </dialog>
+<script src="saint-map.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
