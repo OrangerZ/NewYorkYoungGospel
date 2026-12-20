@@ -1132,6 +1132,14 @@ function enableItemActions(){
   try{
     tabsUnlocked = sessionStorage.getItem(TAB_ACCESS_SESSION_KEY) === 'true';
   }catch(_){}
+  function updateSaintMapVisibility(view){
+    const panel = $('#saintMapPanel');
+    if(!panel) return;
+    const visible = tabsUnlocked && view === 'saintMap';
+    panel.hidden = !visible;
+    panel.style.display = visible ? 'block' : 'none';
+    if(!visible && $('#saintMapSyncDialog')?.open) $('#saintMapSyncDialog').close();
+  }
   function setTabsUnlocked(unlocked){
     tabsUnlocked = unlocked;
     try{
@@ -1139,6 +1147,7 @@ function enableItemActions(){
       else sessionStorage.removeItem(TAB_ACCESS_SESSION_KEY);
     }catch(_){}
     document.body.classList.toggle('tabs-locked', !unlocked);
+    updateSaintMapVisibility($('.workspace-layout').dataset.view);
   }
   let accessClickCount = 0;
   let lastAccessClick = 0;
@@ -1188,6 +1197,7 @@ function enableItemActions(){
       activeListKey = view === 'fall2026' || view === 'nyuBrooklyn' || view === 'flushing' ? view : 'main';
       updateStatusHeadings();
       $('.workspace-layout').dataset.view = view;
+      updateSaintMapVisibility(view);
       document.body.classList.toggle('saint-map-view', view === 'saintMap');
       $('.add-group').hidden = view === 'servants' || view === 'saintMap';
       $('#toggleBulkBtn').hidden = view === 'servants' || view === 'saintMap';
@@ -1270,6 +1280,7 @@ function enableItemActions(){
 
   // —— 初始化：恢复当前标签页的解锁状态。
   document.body.classList.toggle('tabs-locked', !tabsUnlocked);
+  updateSaintMapVisibility('notice');
   $('[data-view-target="notice"]').click();
   startAutomaticGoogleSync();
 })();

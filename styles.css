@@ -541,3 +541,6 @@ body.saint-map-view .control-panel{display:none}
 #saintMapSyncDialog input{box-sizing:border-box;padding:9px;border:1px solid #d1d5db;border-radius:6px;width:100%}
 #saintMapSyncError{color:#a33232!important}
 .saint-map-sync-actions{display:flex;justify-content:flex-end;gap:8px}
+
+/* The map is fail-closed independently of the tab layout. */
+#saintMapPanel[hidden], body.tabs-locked #saintMapPanel, .workspace-layout:not([data-view="saintMap"]) #saintMapPanel{display:none!important}
