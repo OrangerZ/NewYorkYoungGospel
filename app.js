@@ -306,24 +306,48 @@
     $('#count-maybe').textContent = counts.maybe;
   }
 
+  function buildContactGroups(servants, people){
+    const groups = new Map();
+    const contactKey = name=>normalizedName(name).toLowerCase();
+    function ensureContact(name){
+      const key = contactKey(name);
+      if(!groups.has(key)) groups.set(key, {name: normalizedName(name), members: []});
+      return groups.get(key);
+    }
+    servants.forEach(servant=>ensureContact(servant.name));
+    people.forEach(entry=>{
+      const servant = servants.find(item=>item.id === entry.person.servantId);
+      const introducer = normalizedName(entry.person.introducer || '');
+      const relations = new Map();
+      if(servant) relations.set(contactKey(servant.name), {name:servant.name, roles:['服事者']});
+      if(introducer){
+        const key = contactKey(introducer);
+        if(relations.has(key)) relations.get(key).roles.push('介绍人');
+        else relations.set(key, {name:introducer, roles:['介绍人']});
+      }
+      relations.forEach(({name, roles})=>ensureContact(name).members.push({...entry, roles}));
+    });
+    return [...groups.values()];
+  }
+
   function renderServants(){
     const state = load();
     const container = $('#servantColumns');
     container.replaceChildren();
     const sources = [['fall2026','哥大校园'],['main','Long Island City'],['nyuBrooklyn','NYU- Brooklyn'],['flushing','Flushing']];
     const people = sources.flatMap(([key, label])=>getListData(state,key).people.map(person=>({person, label, key})));
-    if(!state.servants.length){
+    const contacts = buildContactGroups(state.servants, people);
+    if(!contacts.length){
       const empty = document.createElement('p');
       empty.className = 'muted';
-      empty.textContent = '还没有服事者，请先添加服事者名字。';
+      empty.textContent = '暂无联络人，请添加服事者，或在人员资料中填写介绍人。';
       container.appendChild(empty);
     }
-    state.servants.forEach(servant=>{
-      const members = people.filter(({person})=>person.servantId === servant.id);
+    contacts.forEach(({name:contactName, members})=>{
       const column = document.createElement('section');
       column.className = 'servant-column';
       const heading = document.createElement('h3');
-      heading.textContent = `${servant.name}（${members.length}）`;
+      heading.textContent = `${contactName}（${members.length}）`;
       column.appendChild(heading);
       const memberList = document.createElement('div');
       memberList.className = 'servant-members';
@@ -334,7 +358,8 @@
         const name = document.createElement('span');
         name.textContent = person.name;
         const source = document.createElement('small');
-        source.textContent = label;
+        const introducer = normalizedName(person.introducer || '');
+        source.textContent = introducer ? `${label} · ${introducer}` : label;
         name.appendChild(source);
         row.appendChild(name);
         const details = document.createElement('button');
@@ -825,13 +850,16 @@ function enableItemActions(){
     dialog.classList.toggle('view-mode', readOnly);
     dialog.classList.toggle('edit-mode', !readOnly);
     $('#personNoteTitle').textContent = readOnly ? (person.name || '详情') : '编辑资料';
-    $('#personNoteHint').textContent = readOnly ? '个人详情' : '修改姓名、服事者与备注';
+    $('#personNoteHint').textContent = readOnly ? '个人详情' : '修改姓名、服事者、介绍人与备注';
     const servantSelect = $('#personServantSelect');
     servantSelect.replaceChildren(new Option('未分配', ''));
     state.servants.forEach(servant=>servantSelect.add(new Option(servant.name, servant.id)));
     servantSelect.value = state.servants.some(servant=>servant.id === person.servantId) ? person.servantId : '';
     servantSelect.disabled = readOnly;
     $('#personServantDisplay').textContent = state.servants.find(servant=>servant.id === person.servantId)?.name || '未分配';
+    $('#personIntroducerInput').value = person.introducer || '';
+    $('#personIntroducerInput').readOnly = readOnly;
+    $('#personIntroducerDisplay').textContent = person.introducer || '未填写';
     $('#personNameInput').value = person.name || '';
     $$('input[name="personGender"]').forEach(input=>{
       input.checked = input.value === person.gender;
@@ -1208,7 +1236,7 @@ function enableItemActions(){
         fall2026: ['哥大校园', '独立的哥大校园福音名单。'],
         nyuBrooklyn: ['NYU- Brooklyn', '独立的 NYU Brooklyn 福音名单，初始为空。'],
         flushing: ['Flushing', '独立的 Flushing 福音名单，初始为空。'],
-        servants: ['服事者', '添加服事者，在人员编辑中选择后，名单会自动显示在对应栏里。'],
+        servants: ['联络人', '按服事者和介绍人汇总名单；在人员资料中设置后，会自动显示在对应联络人名下。'],
         saintMap: ['大纽约圣徒分布', '根据2026年圣徒名单按社区查看地理分布。'],
         notice: ['祷告负担', '发布聚会安排、代祷和服事提醒。']
       };
@@ -1261,6 +1289,7 @@ function enableItemActions(){
     if(person){
       if(state.servants.some(servant=>servant.id === servantId)) person.servantId = servantId;
       else delete person.servantId;
+      person.introducer = normalizedName($('#personIntroducerInput').value);
     }
     const name = normalizedName($('#personNameInput').value);
     if(person && name) person.name = name;

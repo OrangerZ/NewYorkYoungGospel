@@ -445,9 +445,9 @@
   .servant-person .chip{flex-shrink:0}
   @media(max-width:600px){.servant-column{grid-template-columns:1fr;gap:6px}.servant-column h3{padding:0 0 6px}}
   .servant-person small{display:block;color:#687184;margin-top:4px}
-  #personServantDisplay{margin:8px 0 16px;color:#384152;font-size:14px;overflow-wrap:anywhere}
-  .note-dialog.view-mode #personServantSelect{display:none}
-  .note-dialog.edit-mode #personServantDisplay{display:none}
+  #personServantDisplay, #personIntroducerDisplay{margin:8px 0 16px;color:#384152;font-size:14px;overflow-wrap:anywhere}
+  .note-dialog.view-mode #personServantSelect, .note-dialog.view-mode #personIntroducerInput{display:none}
+  .note-dialog.edit-mode #personServantDisplay, .note-dialog.edit-mode #personIntroducerDisplay{display:none}
   #personServantSelect{width:100%;padding:10px;border:1px solid #d4d8dd;border-radius:8px;margin:8px 0 16px;background:#fff;color:#17233b}
   body.tabs-locked .view-tab:not([data-view-target="notice"]),
   body.tabs-locked .control-panel,

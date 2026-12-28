@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>大纽约青年人服事</title>
 <link rel="icon" type="image/png" href="favicon.png">
-<link rel="stylesheet" href="styles.css?v=20261219-3">
+<link rel="stylesheet" href="styles.css?v=20261228-1">
 </head>
 <body class="tabs-locked">
 <div class="app-shell">
@@ -75,7 +75,7 @@
     <button type="button" class="view-tab" data-view-target="nyuBrooklyn">NYU- Brooklyn</button>
     <button type="button" class="view-tab" data-view-target="flushing">Flushing</button>
     <button type="button" class="view-tab" data-view-target="categories">Group</button>
-    <button type="button" class="view-tab" data-view-target="servants">服事者</button>
+    <button type="button" class="view-tab" data-view-target="servants">联络人</button>
     <button type="button" class="view-tab" data-view-target="saintMap">圣徒分布</button>
     <button type="button" class="view-tab active" data-view-target="notice">祷告负担</button>
   </nav>
@@ -139,7 +139,7 @@
       <p class="panel-note">新增默认进入「福音朋友」</p>
     </section>
 
-    <section class="servants-panel" aria-label="服事者">
+    <section class="servants-panel" aria-label="联络人">
       <form id="servantForm" class="servant-compose">
         <input id="servantName" aria-label="服事者姓名" placeholder="输入服事者名字…" required>
         <button type="submit">添加服事者</button>
@@ -230,6 +230,9 @@
     <label for="personServantSelect">服事者</label>
     <p id="personServantDisplay"></p>
     <select id="personServantSelect" aria-label="服事者选择"></select>
+    <label for="personIntroducerInput">介绍人</label>
+    <p id="personIntroducerDisplay"></p>
+    <input id="personIntroducerInput" type="text" placeholder="介绍人姓名（选填）">
     <label for="personNoteInput">备注</label>
     <p id="personNoteDisplay"></p>
     <textarea id="personNoteInput" placeholder="记录联系方式、邀请进度或其他信息…"></textarea>
@@ -242,6 +245,6 @@
   </form>
 </dialog>
 <script src="saint-map.js?v=20261219-5"></script>
-<script src="app.js?v=20261219-2"></script>
+<script src="app.js?v=20261228-2"></script>
 </body>
 </html>

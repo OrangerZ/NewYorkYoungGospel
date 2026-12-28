@@ -59,9 +59,9 @@ function writePeopleData_(ss, state, data, sheetName) {
     return [person.name || '', cats[category] || category,
       labels[data.statuses && data.statuses[person.id] || 'pool'],
       data.personNotes && data.personNotes[person.id] || person.note || '', person.id || '',
-      servants.get(person.servantId) || ''];
+      servants.get(person.servantId) || '', person.introducer || ''];
   });
-  writeRows_(getOrCreateSheet_(ss, sheetName), ['Name','Category','Status','Note','Person ID','服事者'], rows);
+  writeRows_(getOrCreateSheet_(ss, sheetName), ['Name','Category','Status','Note','Person ID','服事者','介绍人'], rows);
 }
 
 function writeNoticeData_(ss, state) {
